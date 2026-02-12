@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Predictor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="page">
+        <div class="glow"></div>
+        <div class="card">
+            <header class="card-header">
+                <p class="eyebrow">Machine Learning App</p>
+                <h1>AI Student Performance Predictor</h1>
+                <p class="subtitle">
+                    Predict student grades using study habits, attendance, and class participation.
+                </p>
+            </header>
+
+            <form class="form" action="/predict" method="post" novalidate>
+                <div class="field">
+                    <label for="weekly_study_hours">Weekly Study Hours</label>
+                    <input id="weekly_study_hours" type="number" name="weekly_study_hours" step="any" min="0" placeholder="e.g., 12" required>
+                </div>
+
+                <div class="field">
+                    <label for="attendance">Attendance (%)</label>
+                    <input id="attendance" type="number" name="attendance" step="any" min="0" max="100" placeholder="e.g., 92" required>
+                </div>
+
+                <div class="field">
+                    <label for="class_participation">Class Participation</label>
+                    <input id="class_participation" type="number" name="class_participation" step="any" min="0" max="10" placeholder="e.g., 8" required>
+                </div>
+
+                <button class="predict-btn" type="submit">
+                        <span>Predict Grade</span>
+                        <span class="arrow">→</span>
+                    </button>
+            </form>
+
+            <div id="result" class="result hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.querySelector(".form");
+        const resultBox = document.getElementById("result");
+
+        form.addEventListener("submit", async(event) => {
+            event.preventDefault();
+            resultBox.className = "result";
+            resultBox.textContent = "";
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    body: new FormData(form),
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    resultBox.classList.add("error");
+                    resultBox.textContent = data.error;
+                } else {
+                    resultBox.classList.add("success");
+                    resultBox.innerHTML = `
+                        <p class="result-title">${data.prediction_text}</p>
+                        <p class="result-confidence">${data.confidence_text}</p>
+                    `;
+                }
+            } catch (error) {
+                resultBox.classList.add("error");
+                resultBox.textContent = "Something went wrong. Please try again.";
+            }
+
+            resultBox.classList.remove("hidden");
+        });
+    </script>
+</body>
+
+</html>
